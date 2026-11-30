@@ -1,5 +1,5 @@
 #Minecraft server properties
-#Sat Nov 28 10:00:49 GMT 2026
+#Sun Nov 29 10:00:59 GMT 2026
 accepts-transfers=false
 allow-flight=false
 broadcast-console-to-ops=true
@@ -55,10 +55,10 @@ rcon.password=
 rcon.port=25575
 region-file-compression=deflate
 require-resource-pack=false
-resource-pack=https\://raw.githubusercontent.com/DSMRick/ShyCubes/main/resourcepacks/dist/shycubes-java.zip?v=be4f82a3d575
+resource-pack=https\://raw.githubusercontent.com/DSMRick/ShyCubes/main/resourcepacks/dist/shycubes-java.zip?v=b4a4e93fec79
 resource-pack-id=a8c9d4e2-71b3-4f5a-9c21-6e3f8b4d2101
 resource-pack-prompt=
-resource-pack-sha1=be4f82a3d575b06196092ba5067f7e50e3543643
+resource-pack-sha1=b4a4e93fec79c991ba80f74e578b2ad8a4968c96
 server-ip=
 server-port=25565
 simulation-distance=10
