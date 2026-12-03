@@ -131,17 +131,24 @@ with tempfile.TemporaryDirectory() as tmpdir:
     os.makedirs(java_dir, exist_ok=True)
     os.makedirs(bedrock_dir, exist_ok=True)
 
-    # 1. Java pack.mcmeta & pack.png
-    pack_mcmeta = {
-        "pack": {
-            "pack_format": meta.get("java_pack_format", 46),
-            "supported_formats": {
-                "min_inclusive": meta.get("java_supported_formats", [15, 64])[0],
-                "max_inclusive": meta.get("java_supported_formats", [15, 64])[1],
-            },
-            "description": meta.get("description", "ShyCubes Resource Pack"),
-        }
+    # 1. Java pack.mcmeta & pack.png (1.21.9+ / 26.x min_format/max_format schema)
+    min_fmt = meta.get("java_min_format", [69, 0])
+    max_fmt = meta.get("java_max_format", [120, 0])
+    pack_entry = {
+        "min_format": min_fmt,
+        "max_format": max_fmt,
+        "description": meta.get("description", "ShyCubes Resource Pack"),
     }
+    min_major = min_fmt[0] if isinstance(min_fmt, list) else int(min_fmt)
+    if min_major < 65:
+        pack_entry["pack_format"] = meta.get("java_pack_format", min_major)
+        supported = meta.get("java_supported_formats")
+        if supported and len(supported) >= 2:
+            pack_entry["supported_formats"] = {
+                "min_inclusive": supported[0],
+                "max_inclusive": supported[1],
+            }
+    pack_mcmeta = {"pack": pack_entry}
     with open(os.path.join(java_dir, "pack.mcmeta"), "w", encoding="utf-8") as f:
         json.dump(pack_mcmeta, f, indent=2, sort_keys=True)
         f.write("\n")
