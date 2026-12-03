@@ -55,10 +55,10 @@ rcon.password=
 rcon.port=25575
 region-file-compression=deflate
 require-resource-pack=false
-resource-pack=https\://raw.githubusercontent.com/DSMRick/ShyCubes/main/resourcepacks/dist/shycubes-java.zip?v=590e049ee1f4
+resource-pack=https\://raw.githubusercontent.com/DSMRick/ShyCubes/main/resourcepacks/dist/shycubes-java.zip?v=c88d831c5156
 resource-pack-id=a8c9d4e2-71b3-4f5a-9c21-6e3f8b4d2101
 resource-pack-prompt=
-resource-pack-sha1=590e049ee1f4abbb8204df2b32f06f92fadf80fc
+resource-pack-sha1=c88d831c515695ed0bd91ef8b8f809a55cbfaf09
 server-ip=
 server-port=25565
 simulation-distance=10
