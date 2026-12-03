@@ -18,4 +18,23 @@ leaderboard:
     x: 0.5
     y: 66.8
     z: 51.5
-billboards: {}
+billboards:
+  izzy:
+    enabled: true
+    stat: blocks_broken
+    order: DESC
+    entries: 10
+    unit: blocks
+    header:
+    - §6§l✦ §e§lTOP 10 BLOCKS BROKEN §6§l✦
+    - §7ShyCubes Leaderboard
+    auto-place-at-spawn: false
+    spawn-offset:
+      x: 0.5
+      y: 2.8
+      z: 3.5
+    location:
+      world: world
+      x: -429.5
+      y: 124.8
+      z: 547.5
