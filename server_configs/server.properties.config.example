@@ -1,5 +1,5 @@
 #Minecraft server properties
-#Sun Dec 06 23:39:04 GMT 2026
+#Mon Dec 07 00:04:33 GMT 2026
 accepts-transfers=false
 allow-flight=false
 broadcast-console-to-ops=true
@@ -10,6 +10,7 @@ command-spam-threshold-seconds=10
 debug=false
 difficulty=easy
 enable-code-of-conduct=false
+enable-command-block=false
 enable-jmx-monitoring=false
 enable-query=false
 enable-rcon=false
@@ -70,4 +71,3 @@ text-filtering-version=0
 use-native-transport=true
 view-distance=10
 white-list=false
-enable-command-block=false
