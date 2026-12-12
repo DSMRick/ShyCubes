@@ -13,7 +13,7 @@
 # Discord: https://discord.gg/papermc
 # Website: https://papermc.io/
 
-_version: 32
+_version: 33
 
 anticheat:
   anti-xray:
@@ -711,9 +711,10 @@ lootables:
 maps:
   # The number of cursors (markers) allowed per map. A large number of cursors may be used to lag clients.
   item-frame-cursor-limit: 128
-  # The interval in ticks at which cursors on maps in item frames are updated. Setting this to a number less than
-  # 1 will disable updates altogether.
-  item-frame-cursor-update-interval: 10
+  # How often players who only see a map in item frames are sent its markers. Measured in ticks. When disabled, those players only get the markers once, when they start tracking the frame.
+  item-frame-map-cursor-update-interval: 50
+  # How often maps in item frames are updated and their pixels sent to players who only see them in item frames. Measured in ticks. When disabled, item frames no longer update their maps, so new frame markers are not added, and those players only get the map's pixels once, when they start tracking the frame.
+  item-frame-map-update-interval: 10
 
 max-growth-height:
   bamboo:
