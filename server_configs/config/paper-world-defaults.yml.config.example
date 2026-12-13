@@ -836,6 +836,8 @@ tick-rates:
   # Default (1) uses Vanilla behavior, -1 disables wet farmland random ticks.
   wet-farmland: 1
 
+# The following settings are provided by Paper but are not officially supported. Use them at your own risk and
+# they may be removed at any time.
 unsupported-settings:
   # Stops the ticking of the world when there are no players or force loaded chunks present in the world.
   disable-world-ticking-when-empty: false

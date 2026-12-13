@@ -211,6 +211,8 @@ messages:
   # MiniMessage. Plugins may override this for their commands.
   no-permission: <red>I'm sorry, but you do not have permission to perform this command. Please contact the server administrators if you believe that this
     is in error.
+  # Whether the error message is sent when a command fails to parse, such as an unknown command or invalid
+  # arguments. When disabled, nothing is sent unless a plugin sets a message in `UnknownCommandEvent`.
   send-command-parse-failure-message: true
   # Whether the server should use the player's display name (set by plugins) or actual name in quit messages.
   use-display-name-in-quit-message: false
@@ -398,6 +400,8 @@ time:
   # time API.
   affects-all-worlds: false
 
+# The following settings are provided by Paper but are not officially supported. Use them at your own risk and
+# they may be removed at any time.
 unsupported-settings:
   # Whether the server should allow the creation of headless pistons. These are often used to break permanent
   # blocks.
