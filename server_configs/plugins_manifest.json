@@ -2,6 +2,7 @@
   "paper": {
     "project": "paper",
     "version": "auto",
+    "channel": "STABLE",
     "target_jar": "server.jar"
   },
   "plugins": [

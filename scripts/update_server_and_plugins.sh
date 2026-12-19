@@ -8,31 +8,86 @@ source "${SCRIPT_DIR}/common.sh"
 MANIFEST_FILE="${CONFIGS_ROOT}/plugins_manifest.json"
 RESTART_AFTER="${1:---restart}"
 
-detect_paper_version() {
-  local configured_ver
-  configured_ver="$(jq -r '.paper.version // "auto"' "${MANIFEST_FILE}")"
-  if [[ "${configured_ver}" != "auto" && -n "${configured_ver}" ]]; then
-    echo "${configured_ver}"
+detect_installed_paper_version() {
+  local jar_path="$1"
+  if [[ ! -f "${jar_path}" ]]; then
     return 0
   fi
+  local ver
+  ver="$(unzip -p "${jar_path}" META-INF/versions.list 2>/dev/null | awk 'NR==1 {print $2}' | tr -d '\r\n' || true)"
+  if [[ "${ver}" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+    echo "${ver}"
+  fi
+}
 
-  # Query latest stable release version from PaperMC Fill v3 API
-  local ua="ShyCubes-Updater/1.0 (https://github.com/DSMRick/ShyCubes)"
-  curl -fsSL -H "User-Agent: ${ua}" "https://fill.papermc.io/v3/projects/paper" \
-    | jq -r '[.versions[][] | select(test("^[0-9.]+$"))][0]'
+version_lt() {
+  python3 - "$1" "$2" <<'PYEOF'
+import sys
+def parse(v):
+    return [int(p) for p in v.split(".")]
+a, b = parse(sys.argv[1]), parse(sys.argv[2])
+n = max(len(a), len(b))
+a += [0] * (n - len(a))
+b += [0] * (n - len(b))
+sys.exit(0 if a < b else 1)
+PYEOF
+}
+
+fetch_latest_channel_build() {
+  local project="$1"
+  local mc_version="$2"
+  local channel="$3"
+  local ua="$4"
+  curl -fsSL -H "User-Agent: ${ua}" \
+    "https://fill.papermc.io/v3/projects/${project}/versions/${mc_version}/builds" 2>/dev/null \
+    | jq -c --arg ch "${channel}" \
+        '[.[] | select(.channel == $ch and .downloads["server:default"].url != null)] | max_by(.id) // empty'
 }
 
 update_paper_jar() {
-  local project
+  local project channel configured_ver
   project="$(jq -r '.paper.project // "paper"' "${MANIFEST_FILE}")"
+  channel="$(jq -r '.paper.channel // "STABLE"' "${MANIFEST_FILE}")"
+  configured_ver="$(jq -r '.paper.version // "auto"' "${MANIFEST_FILE}")"
   local target_jar="${DEPLOY_SERVER_ROOT}/$(jq -r '.paper.target_jar // "server.jar"' "${MANIFEST_FILE}")"
-  local mc_version
-  mc_version="$(detect_paper_version)"
   local ua="ShyCubes-Updater/1.0 (https://github.com/DSMRick/ShyCubes)"
 
-  local build_json
-  if ! build_json="$(curl -fsSL -H "User-Agent: ${ua}" "https://fill.papermc.io/v3/projects/${project}/versions/${mc_version}/builds/latest" 2>/dev/null)"; then
-    emit_event WARN "update.paper.skipped" version="${mc_version}" reason="version_lookup_failed"
+  local mc_version=""
+  local build_json=""
+
+  if [[ "${configured_ver}" != "auto" && -n "${configured_ver}" ]]; then
+    mc_version="${configured_ver}"
+    build_json="$(fetch_latest_channel_build "${project}" "${mc_version}" "${channel}" "${ua}" || true)"
+  else
+    local candidate_versions
+    candidate_versions="$(curl -fsSL -H "User-Agent: ${ua}" "https://fill.papermc.io/v3/projects/${project}" 2>/dev/null \
+      | jq -r '.versions[][] | select(test("^[0-9]+(\\.[0-9]+)*$"))' || true)"
+
+    while IFS= read -r ver; do
+      [[ -z "${ver}" ]] && continue
+      local found_build
+      found_build="$(fetch_latest_channel_build "${project}" "${ver}" "${channel}" "${ua}" || true)"
+      if [[ -n "${found_build}" ]]; then
+        mc_version="${ver}"
+        build_json="${found_build}"
+        break
+      fi
+    done <<< "${candidate_versions}"
+  fi
+
+  if [[ -z "${mc_version}" || -z "${build_json}" ]]; then
+    emit_event WARN "update.paper.skipped" version="${configured_ver}" channel="${channel}" reason="no_channel_build_found"
+    return 0
+  fi
+
+  # Guard against downgrading an already-upgraded world (e.g., if server is on a newer ALPHA version)
+  local installed_ver
+  installed_ver="$(detect_installed_paper_version "${target_jar}")"
+  if [[ -n "${installed_ver}" ]] && version_lt "${mc_version}" "${installed_ver}"; then
+    emit_event WARN "update.paper.downgrade_blocked" \
+      installed_version="${installed_ver}" \
+      candidate_version="${mc_version}" \
+      channel="${channel}"
     return 0
   fi
 
@@ -42,7 +97,7 @@ update_paper_jar() {
   remote_sha256="$(printf '%s' "${build_json}" | jq -r '.downloads["server:default"].checksums.sha256 // empty')"
 
   if [[ -z "${latest_build}" || -z "${download_url}" ]]; then
-    emit_event WARN "update.paper.skipped" version="${mc_version}" reason="no_build_found"
+    emit_event WARN "update.paper.skipped" version="${mc_version}" channel="${channel}" reason="no_build_found"
     return 0
   fi
 
