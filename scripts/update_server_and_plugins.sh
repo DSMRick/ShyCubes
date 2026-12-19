@@ -8,6 +8,7 @@ source "${SCRIPT_DIR}/common.sh"
 MANIFEST_FILE="${CONFIGS_ROOT}/plugins_manifest.json"
 RESTART_AFTER="${1:---restart}"
 
+# Only install Paper builds from the configured channel (default STABLE) and never downgrade.
 detect_installed_paper_version() {
   local jar_path="$1"
   if [[ ! -f "${jar_path}" ]]; then
