@@ -21,6 +21,13 @@
       "platform": "spigot",
       "url": "https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/spigot",
       "target_jar": "floodgate-spigot.jar"
+    },
+    {
+      "name": "ViaVersion",
+      "type": "modrinth",
+      "project": "viaversion",
+      "loader": "paper",
+      "target_jar": "ViaVersion.jar"
     }
   ]
 }
